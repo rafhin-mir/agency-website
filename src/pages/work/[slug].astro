@@ -1,0 +1,50 @@
+---
+import { Image, getImage } from 'astro:assets';
+import Layout from '../../layouts/Layout.astro';
+import Clip from '../../components/Clip.astro';
+import Headline from '../../components/Headline.astro';
+import { films } from '../../films';
+
+export const getStaticPaths = () =>
+  films.map((film, i) => ({ params: { slug: film.id }, props: { film: film.data, next: films[(i + 1) % films.length] } }));
+
+const { film, next } = Astro.props;
+const poster = await getImage({ src: film.poster, width: Math.min(1600, film.poster.width), format: 'webp' });
+const isFile = /\.(mp4|webm)$/.test(film.filmUrl);
+// vimeo.com/123 and vimeo.com/123/hash (unlisted) both become player links
+const embed = film.filmUrl.replace(/^https:\/\/(?:www\.)?vimeo\.com\/(\d+)(?:\/(\w+))?.*$/, (_, id, hash) =>
+  `https://player.vimeo.com/video/${id}?dnt=1${hash ? `&h=${hash}` : ''}`);
+---
+<Layout title={film.title} description={film.description}>
+  <article class="film">
+    <div class="wrap intro">
+      <Headline text={film.title} />
+      <div class="facts">
+        <span>{film.brand || film.category}</span><span>{film.year}</span>
+        {film.type === 'spec' && <span class="spec">Spec film</span>}
+      </div>
+    </div>
+    <div class="screen">
+      {isFile
+        ? <video id="film" src={film.filmUrl} poster={poster.src} controls playsinline preload="metadata" aria-label={film.title}></video>
+        : <iframe src={embed} title={film.title} allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>}
+    </div>
+    <div class="wrap">
+      <div class="notes">
+        <div><h2 class="muted">The idea</h2><p>{film.idea}</p></div>
+        <div><h2 class="muted">The approach</h2><p>{film.approach}</p></div>
+      </div>
+      <div class="frames">
+        {film.frames.map((frame, i) => <Image src={frame} alt={`Frame ${i + 1} from ${film.title}`} widths={[480, 800, 1280].filter((w) => w <= frame.width)} sizes="(max-width: 700px) 100vw, 66vw" />)}
+      </div>
+      <dl class="cred">
+        {film.credits.map((c) => <div><dt>{c.role}</dt><dd>{c.name}</dd></div>)}
+        {film.type === 'spec' && <div><dt>About this film</dt><dd>Self-initiated. Not commissioned by or affiliated with {film.brand || 'any brand'}.</dd></div>}
+      </dl>
+    </div>
+    <a class="next" href={`/work/${next.id}`}>
+      <Clip poster={next.data.poster} loop={next.data.loop} sizes="100vw" />
+      <span class="label"><span>Next film</span><strong>{next.data.title}</strong></span>
+    </a>
+  </article>
+</Layout>

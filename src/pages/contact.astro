@@ -1,0 +1,47 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Button from '../components/Button.astro';
+import Headline from '../components/Headline.astro';
+import { site } from '../config/site';
+const { instagram } = site.social;
+---
+<Layout title="Contact" description="Tell us what you made, and we’ll talk about how to film it.">
+  <div class="contact wrap">
+    <div class="intro">
+      <Headline text="Tell us what you made." />
+      <p>What it is, who it’s for, and when you need it. A few lines is plenty.</p>
+    </div>
+    <div class="desk">
+      {/* Without a form service, sending opens the visitor's email app instead */}
+      <form id="contact-form" action={site.formUrl || `mailto:${site.email}`} method="post" enctype={site.formUrl ? undefined : 'text/plain'}>
+        <div class="field">
+          <label for="name">Name</label>
+          <input id="name" name="name" autocomplete="name" required aria-describedby="name-error" data-error="Enter your name." />
+          <p class="error" id="name-error" role="alert"></p>
+        </div>
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" autocomplete="email" pattern="[^\s@]+@[^\s@]+\.[^\s@]+" required aria-describedby="email-error" data-error="Enter an email address we can reply to." />
+          <p class="error" id="email-error" role="alert"></p>
+        </div>
+        <div class="field wide">
+          <label for="message">Your project</label>
+          <textarea id="message" name="message" rows="3" required aria-describedby="message-error" data-error="Tell us a little about your project."></textarea>
+          <p class="error" id="message-error" role="alert"></p>
+        </div>
+        <input class="trap" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" />
+        <div class="wide send">
+          <Button>Send</Button>
+          <p id="form-status" role="status"></p>
+        </div>
+      </form>
+      <aside>
+        <dl>
+          <div><dt>Email</dt><dd><a href={`mailto:${site.email}`}>{site.email}</a></dd></div>
+          {instagram && <div><dt>Instagram</dt><dd><a href={instagram}>@{new URL(instagram).pathname.replaceAll('/', '')}</a></dd></div>}
+          <div><dt>Based in</dt><dd>{site.city}</dd></div>
+        </dl>
+      </aside>
+    </div>
+  </div>
+</Layout>

@@ -1,0 +1,35 @@
+---
+import '@fontsource-variable/inter-tight/wght.css';
+import '../styles/global.css';
+import { ClientRouter } from 'astro:transitions';
+import font from '@fontsource-variable/inter-tight/files/inter-tight-latin-wght-normal.woff2?url';
+import { site } from '../config/site';
+import Footer from '../components/Footer.astro';
+interface Props { title?: string; description?: string }
+const { title, description = site.line } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title ? `${title} | ${site.name}` : site.name}</title>
+    <meta name="description" content={description} />
+    {!site.isLive && <meta name="robots" content="noindex, nofollow" />}
+    <meta name="theme-color" content="#0b0b0c" />
+    <link rel="icon" href="data:," />
+    <link rel="preload" href={font} as="font" type="font/woff2" crossorigin />
+    <ClientRouter />
+  </head>
+  <body>
+    <header transition:persist="header" transition:animate="none">
+      <a class="mark" href="/">{site.name}</a>
+      <nav aria-label="Main"><a href="/#work">Work</a><a href="/studio">Studio</a><a href="/contact">Contact</a></nav>
+    </header>
+    <main id="lid"><slot /></main>
+    <Footer />
+    <script>
+      import '../scripts/site';
+    </script>
+  </body>
+</html>

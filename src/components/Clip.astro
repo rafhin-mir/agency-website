@@ -1,0 +1,11 @@
+---
+// A still that crossfades to a muted loop. src/scripts/site.ts decides when it plays.
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+interface Props { poster: ImageMetadata; loop: string; sizes: string }
+const { poster, loop, sizes } = Astro.props;
+---
+<span class="clip">
+  <Image src={poster} alt="" widths={[480, 800, 1280, 1600].filter((w) => w <= poster.width)} sizes={sizes} loading="lazy" />
+  <video src={loop} muted loop playsinline preload="none" data-clip aria-hidden="true" tabindex="-1"></video>
+</span>

@@ -1,0 +1,9 @@
+node_modules
+dist
+.astro
+.vercel
+.DS_Store
+
+# Kept off the public repo: other studios' clips, and the internal brief
+references
+BRIEF.md

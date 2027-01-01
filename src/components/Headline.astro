@@ -1,0 +1,14 @@
+---
+// Each word sits in its own mask. The script numbers the lines so they rise one at a time.
+const { text } = Astro.props;
+---
+<h1 class="rise">{text.split(' ').map((word: string) => <><span class="word"><span>{word}</span></span>{' '}</>)}</h1>
+<script is:inline data-astro-rerun>
+  {
+    let line = -1, top;
+    for (const word of document.querySelectorAll('.rise .word')) {
+      if (word.offsetTop !== top) { line++; top = word.offsetTop; }
+      word.style.setProperty('--line', line);
+    }
+  }
+</script>

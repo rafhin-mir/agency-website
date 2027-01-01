@@ -1,0 +1,19 @@
+---
+import { Image } from 'astro:assets';
+import Layout from '../layouts/Layout.astro';
+import Headline from '../components/Headline.astro';
+import { site, founders } from '../config/site';
+import photo from '../assets/studio-set.jpg';
+const services = ['Concept and script', 'Direction', 'Cinematography', 'Edit and colour', 'Sound', 'Campaign stills'];
+---
+<Layout title="Studio" description="Three people, start to finish.">
+  <div class="studio light">
+    <div class="wrap intro"><Headline text="Three people, start to finish." /></div>
+    <div class="screen"><Image src={photo} alt="A camera on set, filming across a café counter" widths={[640, 960, 1600]} sizes="100vw" loading="eager" /></div>
+    <div class="wrap">
+      <div class="trio">{founders.map((f) => <div><h2>{f.name}</h2><p class="muted">{f.role}. {f.bio}</p></div>)}</div>
+      <div class="do"><h2>What we do</h2><ul>{services.map((s) => <li>{s}</li>)}</ul></div>
+      <div class="do reach"><h2>Contact</h2><p><a class="more" href={`mailto:${site.email}`}>{site.email}</a><br />{site.city}</p></div>
+    </div>
+  </div>
+</Layout>

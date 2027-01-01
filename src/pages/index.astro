@@ -1,0 +1,81 @@
+---
+import { Image, getImage } from 'astro:assets';
+import Layout from '../layouts/Layout.astro';
+import Clip from '../components/Clip.astro';
+import Headline from '../components/Headline.astro';
+import { site, founders } from '../config/site';
+import { films } from '../films';
+import reelDesktop from '../assets/reel-desktop.jpg';
+import reelPhone from '../assets/reel-phone.jpg';
+import studio from '../assets/studio.jpg';
+
+// 4 films: rows of 2 and 2. 5: 2 and 3. 6: 3 and 3. Beyond 6 the homepage shows the first five.
+const shown = films.slice(0, films.length > 6 ? 5 : films.length);
+const split = Math.floor(shown.length / 2);
+const rows = [shown.slice(0, split), shown.slice(split)].map((row) =>
+  row.length > 2 ? { row, open: 44, shut: 28 } : { row, open: 62, shut: 38 },
+);
+
+const words = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'];
+const count = (n: number) => words[n] ?? String(n);
+const industries = new Set(shown.map((f) => f.data.category)).size;
+
+const tall = '(max-aspect-ratio: 3/4)';
+const phoneStill = await getImage({ src: reelPhone, format: 'webp' });
+---
+<Layout>
+  <section class="hero">
+    <picture>
+      <source media={tall} srcset={phoneStill.src} />
+      <Image src={reelDesktop} alt="" widths={[960, 1600]} sizes="100vw" loading="eager" fetchpriority="high" />
+    </picture>
+    <video id="reel" muted loop playsinline preload="none" aria-label={site.hero.title}>
+      <source media={tall} src="/media/reel/phone.mp4" type="video/mp4" />
+      <source src="/media/reel/desktop.mp4" type="video/mp4" />
+    </video>
+    <div class="over">
+      <Headline text={site.line} />
+      <div class="lead">
+        <p>Films for cars, kitchens, tools, bikes and products, and for the people who care how they turn out.</p>
+        <button class="play" id="play-reel">Play reel</button>
+      </div>
+      <p class="about-reel"><b>{site.hero.title}</b> {site.hero.description}</p>
+    </div>
+    <button class="exit" id="close-reel" aria-label="Close reel"><span>Close</span></button>
+  </section>
+
+  <section class="work wrap" id="work">
+    <div class="top">
+      <h2>{count(shown.length)} films, {count(industries).toLowerCase()} industries, one standard.</h2>
+      {!site.isLive && <p class="muted">Footage, titles and copy are placeholders until the real films go in.</p>}
+    </div>
+    {rows.map(({ row, open, shut }) => (
+      <div class="row" style={`--open:${open};--shut:${shut}`}>
+        {row.map(({ id, data }, i) => (
+          <a class:list={['tile', { on: i === 0 }]} href={`/work/${id}`}>
+            <span class="pic">
+              <Clip poster={data.poster} loop={data.loop} sizes="(max-width: 639px) 100vw, 64vw" />
+              <span class="info">
+                <span>{data.category}</span>
+                <b>{data.title}</b>
+                <span class="about">{data.description}</span>
+                {data.type === 'spec' && <span class="spec">Spec film</span>}
+              </span>
+            </span>
+          </a>
+        ))}
+      </div>
+    ))}
+  </section>
+
+  <section class="panel light wrap">
+    <div class="say">
+      <h2>Cars, kitchens, tools, bikes, products. If somebody cared about making it, we want to film it.</h2>
+      <figure><Image src={studio} alt="A camera operator filming in a café" widths={[640, 960, 1600]} sizes="(max-width: 760px) 100vw, 66vw" /></figure>
+      <aside>
+        <ul class="who">{founders.map((f) => <li><b>{f.name}</b><span class="muted">{f.role}</span></li>)}</ul>
+        <a class="more" href="/studio">About the studio</a>
+      </aside>
+    </div>
+  </section>
+</Layout>

@@ -1,0 +1,33 @@
+---
+import { site } from '../config/site';
+import { films } from '../films';
+import Button from './Button.astro';
+import Clip from './Clip.astro';
+const mailto = `mailto:${site.email}`;
+const onContact = Astro.url.pathname.startsWith('/contact');
+---
+<footer>
+  <div class="wrap foot">
+    <div>
+      <h2>Made something worth filming?</h2>
+      <Button href={onContact ? mailto : '/contact'}>Start a project</Button>
+      <a class="mail muted" href={mailto}>{site.email}</a>
+    </div>
+    <ul>
+      <li><a href="/">Home</a></li>
+      <li><a href="/#work">Work</a></li>
+      <li><a href="/studio">Studio</a></li>
+      <li><a href="/contact">Contact</a></li>
+    </ul>
+    <ul>
+      {Object.entries(site.social).map(([name, url]) => <li class="social">{url ? <a href={url}>{name}</a> : name}</li>)}
+    </ul>
+  </div>
+  <a class="talk" href={mailto} aria-label="Let’s talk, email us">
+    <div aria-hidden="true">
+      {[0, 1].map(() => films.slice(0, 3).map(({ data }) => (
+        <span>LET’S TALK<Clip poster={data.poster} loop={data.loop} sizes="25vw" /></span>
+      )))}
+    </div>
+  </a>
+</footer>
